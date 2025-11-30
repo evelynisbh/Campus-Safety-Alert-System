@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.blog.mapper.ArticleMapper">
+    
+    <resultMap id="BaseResultMap" type="com.example.blog.entity.Article">
+        <id column="id" property="id"/>
+        <result column="title" property="title"/>
+        <result column="description" property="description"/>
+        <result column="content" property="content"/>
+        <result column="cover" property="cover"/>
+        <result column="author_name" property="authorName"/>
+        <result column="author_avatar" property="authorAvatar"/>
+        <result column="date" property="date"/>
+        <result column="view_count" property="viewCount"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+        <collection property="tags" ofType="com.example.blog.entity.Tag">
+            <id column="tag_id" property="id"/>
+            <result column="tag_name" property="name"/>
+        </collection>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        a.id, a.title, a.description, a.content, a.cover, a.author_name, a.author_avatar, 
+        a.date, a.view_count, a.created_at, a.updated_at
+    </sql>
+
+    <sql id="Tag_Column_List">
+        t.id as tag_id, t.name as tag_name
+    </sql>
+
+    <insert id="insert" parameterType="com.example.blog.entity.Article" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO articles (
+            title, description, content, cover, author_name, author_avatar, date, view_count, created_at, updated_at
+        ) VALUES (
+            #{title}, #{description}, #{content}, #{cover}, #{authorName}, #{authorAvatar}, #{date}, #{viewCount}, #{createdAt}, #{updatedAt}
+        )
+    </insert>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT 
+            <include refid="Base_Column_List"/>,
+            <include refid="Tag_Column_List"/>
+        FROM articles a
+        LEFT JOIN article_tags at ON a.id = at.article_id
+        LEFT JOIN tags t ON at.tag_id = t.id
+        WHERE a.id = #{id}
+    </select>
+
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT 
+            <include refid="Base_Column_List"/>,
+            <include refid="Tag_Column_List"/>
+        FROM articles a
+        LEFT JOIN article_tags at ON a.id = at.article_id
+        LEFT JOIN tags t ON at.tag_id = t.id
+    </select>
+
+    <select id="selectByTagId" resultMap="BaseResultMap">
+        SELECT 
+            <include refid="Base_Column_List"/>,
+            <include refid="Tag_Column_List"/>
+        FROM articles a
+        INNER JOIN article_tags at ON a.id = at.article_id
+        LEFT JOIN tags t ON at.tag_id = t.id
+        WHERE at.tag_id = #{tagId}
+    </select>
+
+    <select id="selectByTitle" resultMap="BaseResultMap">
+        SELECT 
+            <include refid="Base_Column_List"/>,
+            <include refid="Tag_Column_List"/>
+        FROM articles a
+        LEFT JOIN article_tags at ON a.id = at.article_id
+        LEFT JOIN tags t ON at.tag_id = t.id
+        WHERE a.title LIKE CONCAT('%', #{title}, '%')
+    </select>
+
+    <update id="update" parameterType="com.example.blog.entity.Article">
+        UPDATE articles
+        SET title = #{title},
+            description = #{description},
+            content = #{content},
+            cover = #{cover},
+            author_name = #{authorName},
+            author_avatar = #{authorAvatar},
+            date = #{date},
+            updated_at = #{updatedAt}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM articles WHERE id = #{id}
+    </delete>
+
+    <update id="incrementViewCount">
+        UPDATE articles
+        SET view_count = view_count + 1
+        WHERE id = #{id}
+    </update>
+
+    <select id="selectTopArticles" resultMap="BaseResultMap">
+        SELECT 
+            <include refid="Base_Column_List"/>,
+            <include refid="Tag_Column_List"/>
+        FROM articles a
+        LEFT JOIN article_tags at ON a.id = at.article_id
+        LEFT JOIN tags t ON at.tag_id = t.id
+        ORDER BY a.view_count DESC
+        LIMIT 10
+    </select>
+
+    <select id="selectLatestArticles" resultMap="BaseResultMap">
+        SELECT 
+            <include refid="Base_Column_List"/>,
+            <include refid="Tag_Column_List"/>
+        FROM articles a
+        LEFT JOIN article_tags at ON a.id = at.article_id
+        LEFT JOIN tags t ON at.tag_id = t.id
+        ORDER BY a.created_at DESC
+        LIMIT 10
+    </select>
+</mapper> 

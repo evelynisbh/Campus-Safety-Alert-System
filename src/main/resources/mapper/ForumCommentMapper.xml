@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.blog.mapper.ForumCommentMapper">
+    
+    <!-- 基础映射 -->
+    <resultMap id="BaseResultMap" type="com.example.blog.entity.ForumComment">
+        <id column="id" property="id"/>
+        <result column="post_id" property="postId"/>
+        <result column="user_id" property="userId"/>
+        <result column="username" property="username"/>
+        <result column="content" property="content"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+        <result column="parent_id" property="parentId"/>
+    </resultMap>
+    
+    <!-- 公共列 -->
+    <sql id="Base_Column_List">
+        id, post_id, user_id, username, content, created_at, updated_at, parent_id
+    </sql>
+    
+    <!-- 根据帖子ID分页查询评论 -->
+    <select id="selectPageByPostId" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM forum_comments
+        WHERE post_id = #{postId}
+        ORDER BY created_at DESC
+    </select>
+    
+    <!-- 根据帖子ID查询评论数量 -->
+    <select id="countByPostId" resultType="int">
+        SELECT COUNT(*)
+        FROM forum_comments
+        WHERE post_id = #{postId}
+    </select>
+</mapper> 
